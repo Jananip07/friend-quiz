@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: ctf-friend-quiz
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: PORT
+        value: "10000"
+      - key: CTF_DB_URL
+        sync: false
+      - key: CTF_DB_USER
+        sync: false
+      - key: CTF_DB_PASSWORD
+        sync: false
+      - key: CTF_ADMIN_USER
+        sync: false
+      - key: CTF_ADMIN_PASSWORD
+        sync: false

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CTF – Secret Personality Quiz</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+Tamil:wght@500;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="cyber-bg" aria-hidden="true">
+        <div class="cyber-grid"></div>
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+    <header class="topbar">
+        <a class="brand" href="index.html">
+            <span class="brand-badge">CTF</span>
+            <span class="brand-title">Secret Personality Quiz</span>
+        </a>
+        <div class="topbar-actions">
+            <span class="live-pill"><span class="live-dot"></span>ENCRYPTED MODE</span>
+            <a class="nav-link" href="admin.html">Admin 🔒</a>
+        </div>
+    </header>
+
+    <main class="page-shell">
+        <!-- VIEW 1: WELCOME PAGE -->
+        <section id="view-welcome" class="view active" aria-labelledby="welcome-heading">
+            <div class="card">
+                <div class="eyebrow">// secret evaluation · 10 questions</div>
+                <h1 id="welcome-heading" class="hero-title"><span class="emoji-keep">🧐</span> Let's get to know you!</h1>
+                <p class="hero-subtitle">
+                    "Answer these few simple questions honestly. Don't overthink it... we're definitely not judging. 😂"
+                </p>
+
+                <form id="welcome-form" novalidate>
+                    <div class="field-group">
+                        <label class="field-label" for="participant-name">
+                            <span>What's your name?</span>
+                            <span class="field-hint">Required</span>
+                        </label>
+                        <input
+                            type="text"
+                            id="participant-name"
+                            class="text-input"
+                            maxlength="120"
+                            placeholder="Type your name here..."
+                            autocomplete="name"
+                            required
+                        >
+                        <div id="name-error" class="error-text" role="alert"></div>
+                    </div>
+
+                    <label class="consent-box" id="consent-box" for="consent-checkbox">
+                        <input type="checkbox" id="consent-checkbox" required>
+                        <span class="consent-text">
+                            <strong>Heads up!</strong> By starting, I understand and agree that my name and all
+                            ten quiz answers will be permanently saved in the website owner's
+                            <strong>MySQL database</strong>.
+                        </span>
+                    </label>
+                    <div id="consent-error" class="error-text" role="alert" style="margin-top: -1rem; margin-bottom: 1rem;"></div>
+
+                    <button type="submit" class="btn btn-primary btn-block" id="start-btn">
+                        Okay, let's go! 🚀
+                    </button>
+                </form>
+
+                <p class="footer-note">Powered by Java 17 · Jakarta Servlet 6 · MySQL 8</p>
+            </div>
+        </section>
+
+        <!-- VIEW 2: QUIZ QUESTIONS (ONE AT A TIME) -->
+        <section id="view-quiz" class="view" aria-labelledby="question-heading">
+            <div class="card">
+                <div class="participant-chip">
+                    <span>👤</span>
+                    <span id="active-participant-label">Player</span>
+                </div>
+
+                <div class="progress-header">
+                    <span id="question-counter" class="question-counter">Question 1 of 10</span>
+                    <span id="progress-percent" class="progress-percent">10%</span>
+                </div>
+                <div class="progress-track" role="progressbar" aria-valuemin="1" aria-valuemax="10" aria-valuenow="1" id="progress-bar-track">
+                    <div id="progress-fill" class="progress-fill"></div>
+                </div>
+                <div class="step-dots" id="step-dots" aria-hidden="true"></div>
+
+                <div id="question-stage" class="question-stage">
+                    <div id="question-emoji" class="question-emoji" aria-hidden="true">❤️</div>
+                    <h2 id="question-heading" class="question-title">Who is your favourite person in this world?</h2>
+
+                    <form id="question-form" novalidate>
+                        <div class="field-group">
+                            <label class="field-label" for="answer-input">
+                                <span>Your honest answer</span>
+                                <span id="char-counter" class="field-hint">0 / 500</span>
+                            </label>
+                            <input
+                                type="text"
+                                id="answer-input"
+                                class="text-input"
+                                maxlength="500"
+                                placeholder="Type your answer..."
+                                autocomplete="off"
+                            >
+                            <textarea
+                                id="answer-textarea"
+                                class="text-area hidden"
+                                maxlength="1000"
+                                placeholder="Write your honest answer..."
+                            ></textarea>
+                            <div id="answer-error" class="error-text" role="alert"></div>
+                        </div>
+
+                        <div class="quiz-actions">
+                            <button type="button" class="btn btn-secondary" id="prev-btn">
+                                ← Back
+                            </button>
+                            <button type="submit" class="btn btn-primary" id="next-btn">
+                                Next →
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 3: SUSPENSE SCREEN (BUTTON ONLY BEFORE REVEAL) -->
+        <section id="view-reveal" class="view" aria-labelledby="reveal-heading">
+            <div class="card reveal-card">
+                <div class="eyebrow">✨ Analysis Complete</div>
+                <h2 id="reveal-heading" class="hero-title" style="font-size: clamp(1.6rem, 4vw, 2.2rem); margin-bottom: 1.5rem;">
+                    Your result is ready! <span class="emoji-keep">🎯</span>
+                </h2>
+
+                <div id="reveal-error" class="alert alert-error hidden" role="alert"></div>
+
+                <button type="button" class="btn btn-reveal" id="reveal-btn">
+                    Reveal the result 😬
+                </button>
+                <p class="reveal-subhint">Clicking this saves your answers to MySQL &amp; unlocks your destiny.</p>
+                <div style="margin-top: 1.25rem;">
+                    <button type="button" class="nav-link" id="reveal-back-btn">← Wait, edit my last answer</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 4: FINAL PRANK SCREEN (SHOWN AFTER CLICKING REVEAL) -->
+        <section id="view-final" class="view" aria-labelledby="final-heading">
+            <div class="card card-wide">
+                <div class="final-header">
+                    <div class="eyebrow prank">🎉 GOTCHA · MISSION COMPLETE</div>
+                    <h1 id="final-heading" class="final-banner"><span class="emoji-keep">😎🔥</span> SUMMA ONNU ILLA! <span class="emoji-keep">💻⚡</span></h1>
+                    <p class="final-subtitle">"Dei! You answered all these questions seriously ah? 😂"</p>
+
+                    <div class="reveal-message" style="margin: 1.25rem auto 1.4rem;">
+                        <p class="reveal-line highlight">Unakku vera velaye illaya? <span class="emoji-keep">😂</span></p>
+                        <p class="reveal-line">Ivlo neram ukkanthu answer panriye!</p>
+                        <p class="reveal-line">Poitu urupadiya yethavathu velaya paaru! 😭🤣</p>
+                    </div>
+
+                    <div class="saved-badge" id="saved-badge">
+                        ✅ Saved permanently in MySQL
+                    </div>
+                </div>
+
+                <div id="summary-list" class="summary-list"></div>
+
+                <div class="final-actions">
+                    <button type="button" class="btn btn-secondary" id="confetti-btn">
+                        Replay Confetti 🎉
+                    </button>
+                    <button type="button" class="btn btn-primary" id="restart-btn">
+                        Prank Another Friend! 😈
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="js/quiz.js"></script>
+</body>
+</html>

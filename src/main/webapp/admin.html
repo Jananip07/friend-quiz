@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard – CTF Secret Personality Quiz (10Q)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+Tamil:wght@500;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="cyber-bg" aria-hidden="true">
+        <div class="cyber-grid"></div>
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <header class="topbar">
+        <a class="brand" href="index.html">
+            <span class="brand-badge">CTF</span>
+            <span class="brand-title">Admin Control Panel</span>
+        </a>
+        <div class="topbar-actions">
+            <a class="nav-link" href="index.html">← Back to Quiz</a>
+            <button type="button" class="nav-link hidden" id="logout-btn">Logout</button>
+        </div>
+    </header>
+
+    <main class="page-shell admin-shell">
+        <section id="admin-login-section" class="admin-login-wrap">
+            <div class="card admin-login-card">
+                <div class="eyebrow">🔒 Restricted Access</div>
+                <h1 class="hero-title" style="font-size: 2rem;">Admin Sign In</h1>
+                <p class="hero-subtitle" style="font-size: 0.96rem; margin-bottom: 1.4rem;">
+                    Authenticate with this quiz's configured admin credentials to inspect submissions.
+                </p>
+
+                <div id="config-warning" class="alert alert-warning hidden" role="alert"></div>
+                <div id="login-error" class="alert alert-error hidden" role="alert"></div>
+
+                <form id="login-form" novalidate>
+                    <div class="field-group">
+                        <label class="field-label" for="admin-username">Username</label>
+                        <input
+                            type="text"
+                            id="admin-username"
+                            class="text-input"
+                            placeholder="Enter admin username"
+                            autocomplete="username"
+                            required
+                        >
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label" for="admin-password">Password</label>
+                        <div class="password-wrap">
+                            <input
+                                type="password"
+                                id="admin-password"
+                                class="text-input"
+                                placeholder="Enter admin password"
+                                autocomplete="current-password"
+                                required
+                            >
+                            <button type="button" class="toggle-pw" id="toggle-pw-btn" aria-label="Toggle password visibility">
+                                Show
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block" id="login-btn">
+                        Unlock Dashboard 🔓
+                    </button>
+                </form>
+
+                <p class="footer-note">Credentials are verified exclusively on the server via environment variables.</p>
+            </div>
+        </section>
+
+        <section id="admin-dashboard-section" class="hidden" style="width: 100%;">
+            <div class="admin-header">
+                <div>
+                    <h1 class="admin-title">Submitted Quiz Responses (10 Questions)</h1>
+                    <p class="admin-meta">
+                        Signed in as <strong id="admin-user-label" style="color: var(--cyan);">admin</strong>
+                        · Live MySQL data (<code style="color: #d8b4fe;">ctf_friend_quiz.quiz_submissions</code>)
+                    </p>
+                </div>
+                <div class="admin-header-actions">
+                    <button type="button" class="btn btn-secondary" id="refresh-btn">↻ Refresh</button>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Total Submissions</div>
+                    <div class="stat-value" id="stat-total">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Showing Results</div>
+                    <div class="stat-value" id="stat-filtered">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Latest Submission</div>
+                    <div class="stat-value small" id="stat-latest">—</div>
+                </div>
+            </div>
+
+            <div class="toolbar-card">
+                <div class="search-wrap">
+                    <span class="search-icon" aria-hidden="true">🔍</span>
+                    <input
+                        type="search"
+                        id="search-input"
+                        class="text-input"
+                        placeholder="Search participants by name..."
+                        aria-label="Search participants by name"
+                    >
+                </div>
+                <button type="button" class="btn btn-secondary" id="clear-search-btn">Clear</button>
+            </div>
+
+            <div id="dashboard-error" class="alert alert-error hidden" role="alert"></div>
+
+            <div class="table-card">
+                <div class="table-scroll">
+                    <table class="submissions-table" id="submissions-table" style="min-width: 1480px;">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Participant</th>
+                                <th>❤️ Fav Person</th>
+                                <th>🤫 Secret Talent</th>
+                                <th>😂 Irritating</th>
+                                <th>🌟 Dream</th>
+                                <th>😎 Invisible Day</th>
+                                <th>🤡 Dumbest Lie</th>
+                                <th>💬 Bored Msg</th>
+                                <th>💤 Work Excuse</th>
+                                <th>🔥 Never Tell Parents</th>
+                                <th>🤣 Knows Secrets</th>
+                                <th>Submitted At</th>
+                                <th>Details</th>
+                            </tr>
+                        </thead>
+                        <tbody id="submissions-tbody"></tbody>
+                    </table>
+                </div>
+                <div id="empty-state" class="empty-state hidden">
+                    <div class="empty-state-icon">📭</div>
+                    <p id="empty-state-text">No quiz submissions yet.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="detail-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div>
+                    <div class="eyebrow" style="margin-bottom: 0.55rem;" id="modal-id-badge">Submission #0</div>
+                    <h2 id="modal-title" style="font-size: 1.45rem; font-weight: 800;">Participant</h2>
+                    <p id="modal-timestamp" class="admin-meta" style="margin-top: 0.25rem;"></p>
+                </div>
+                <button type="button" class="modal-close" id="modal-close-btn" aria-label="Close modal">×</button>
+            </div>
+
+            <div id="modal-answers" class="summary-list" style="margin: 0;"></div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="copy-submission-btn">Copy Summary</button>
+                <button type="button" class="btn btn-primary" id="modal-done-btn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/admin.js"></script>
+</body>
+</html>

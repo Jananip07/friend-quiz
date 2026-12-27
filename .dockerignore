@@ -1,0 +1,11 @@
+.git
+.gitignore
+target
+README.md
+database
+render.yaml
+.env
+.env.*
+setenv.bat
+setenv.sh
+*.log
